@@ -335,7 +335,7 @@ function hintIntro(){
 function hintMenu(){
   const p=docs.prefs||{},sw=(attr,label,on)=>`<button ${attr} role="switch" aria-checked="${on}" ${ready?"":"disabled"}><span>${label}</span><i class="switch"></i></button>`;
   open=null;
-  $("dlg").innerHTML=`<div class="head"><h2 id="dtitle">Hinweise</h2><button data-close>Schließen</button></div><div class="opts">${sw("data-hints-toggle","Hinweise aktivieren",!noHints())}${noHints()?"":sw('data-area="noUpper"',"Oberkörper",!p.noUpper)+sw('data-area="noLower"',"Unterkörper",!p.noLower)+sw("data-deficit","Kaloriendefizit",dieting())}<button data-hints-list ${ready?"":"disabled"}><span>Hinweise anzeigen</span><span class="note">›</span></button></div>`;
+  $("dlg").innerHTML=`<div class="head"><h2 id="dtitle">Hinweise</h2><button data-close>Schließen</button></div><div class="opts">${sw("data-hints-toggle","Hinweise aktivieren",!noHints())}${noHints()?"":sw('data-area="noUpper"',"Oberkörper",!p.noUpper)+sw('data-area="noLower"',"Unterkörper",!p.noLower)+sw("data-deficit","Kaloriendefizit",dieting())+`<button data-hints-list ${ready?"":"disabled"}><span>Hinweise anzeigen</span><span class="note">›</span></button>`}</div>`;
   if(!$("dlg").open)$("dlg").showModal();
 }
 // Liste aller aktuellen Hinweise, auch der auf der Startseite ausgeblendeten
@@ -431,7 +431,7 @@ function bodySave(){
   if($("bkg").value!==kgShown||(!same&&fat)||!weights().length)addWeight(kg,Date.now(),same?old&&old.fat:fat);
   info.noFat=same?!!(prefs().body||{}).noFat:fat===null;
   if(same&&prefs().body){info.fat=prefs().body.fat;info.kg=prefs().body.kg}
-  $("dlg").close();save("prefs",{...prefs(),light:isLight(),body:info,diet:0});autoLevel();render();
+  $("dlg").close();save("prefs",{...prefs(),light:isLight(),body:info});autoLevel();render();
 }
 // Immer ein Hinweis; gibt es mehrere, blättert der Knopf weiter
 let hintAt=0;
@@ -582,7 +582,7 @@ const isDraft=t=>!t.end&&(t.id===draftId||stale(t));
 function trainView(){
   const t=cur();if(!t)return `<h1>Training</h1><p><button class="primary" data-new ${ready?"":"disabled"}>Neues Training starten</button></p>`;
   const list=exercises(),sets=rawSets().filter(x=>x.w===t.id);
-  return `<h1>${t.end?"Training bearbeiten":isDraft(t)?"Entwurf":"Aktuelles Training"}</h1><p class="note">${t.end?new Date(t.start).toLocaleDateString("de-DE"):(isDraft(t)?"Begonnen am "+new Date(t.start).toLocaleDateString("de-DE")+" um ":"Gestartet um ")+clock(t.start)+" Uhr"}</p>${t.end?`<div class="two"><div><label for="tstart">Start</label><input id="tstart" type="time" data-time="start"></div><div><label for="tend">Ende</label><input id="tend" type="time" data-time="end"></div></div><p id="terr" class="warn" role="alert"></p>`:""}<label for="tname">Name</label><input id="tname" maxlength="40" placeholder="z. B. Oberkörper A" autocomplete="off">`+(blocks().length?`<label for="tblock">Übungsblock</label><select id="tblock"><option value="">Keiner</option>${blocks().map(b=>`<option value="${esc(b.id)}" ${t.block===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select>`:"")+
+  return `<h1>${t.end?"Training bearbeiten":isDraft(t)?"Entwurf":"Aktuelles Training"}</h1><p class="note">${t.end?new Date(t.start).toLocaleDateString("de-DE"):(isDraft(t)?"Begonnen am "+new Date(t.start).toLocaleDateString("de-DE")+" um ":"Gestartet um ")+clock(t.start)+" Uhr"}</p>${t.end?`<div class="two"><div><label for="tstart">Start</label><input id="tstart" type="time" data-time="start"></div><div><label for="tend">Ende</label><input id="tend" type="time" data-time="end"></div></div><p id="terr" class="warn" role="alert"></p>`:""}<label for="tname">Name</label><input id="tname" maxlength="40" placeholder="z. B. Oberkörper A" autocomplete="off">`+(blocks().length?`<label for="tblock">Trainingsplan</label><select id="tblock"><option value="">Keiner</option>${blocks().map(b=>`<option value="${esc(b.id)}" ${t.block===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select>`:"")+
   [...new Set([...t.ex,...sets.map(x=>x.ex)])].map(id=>{const e=list.find(x=>x.id===id);if(!e)return "";const mine=sets.filter(x=>x.ex===id),n=mine.length;const k="ex:"+id;return `<div class="swipe exs ${swiped===k?"shown":""}" data-swipe="${esc(k)}"><button class="kill" data-killex="${esc(id)}" aria-label="${esc(e.name)} aus dem Training löschen" ${swiped===k&&ready?"":'tabindex="-1" aria-hidden="true"'}>✕</button><div class="row exrow ${n?"done":""}"${tone(e.group)}><button class="exname" data-log="${esc(id)}">${esc(e.name)}${lastKg(t,id)}</button>${warmSets(t,e)?`<button class="warm" data-warm="${esc(id)}" aria-expanded="${warmId===id}" aria-label="Aufwärmsätze für ${esc(e.name)}">${FLAME}</button>`:""}<button class="exadd note" data-log="${esc(id)}">Satz eintragen</button>${lastTime(t,id)}</div></div>${warmId===id?warmBox(t,e):""}${n?`<div class="sets">${setLines(mine,upHint(t,e),records(t),newHints(t,e,mine))}<button class="plus" data-quick="${esc(id)}" aria-label="Neuen Satz hinzufügen">+</button></div>`:""}`}).join("")+
   `<p><button class="primary" data-pick>Übungen hinzufügen</button></p>${t.end?`<p><button style="width:100%" data-done>Fertig</button></p><p><button class="warn" style="width:100%" data-wdrop>Training löschen</button></p>`:isDraft(t)?`<p><button class="primary" data-savedraft ${ready?"":"disabled"}>Training speichern</button></p><p><button style="width:100%" data-later>Zurück zum Tagebuch</button></p>`:`<p><button style="width:100%" data-finish>Training beenden</button></p>`}`;
 }
@@ -748,15 +748,15 @@ function extraStat(all,list){
   if(statKind==="regular"){
     const count=k=>new Set(filled(k).map(tid)).size,items=weekList(8).map(k=>[kw(k),count(k)]);
     let streak=0;const d=new Date();if(!count(weekKey(d)))d.setDate(d.getDate()-7);while(count(weekKey(d))){streak++;d.setDate(d.getDate()-7)}
-    const full=items.slice(0,-1),avg=Math.round(full.reduce((a,x)=>a+x[1],0)/full.length*10)/10;
-    return `<div class="card">${row2("Wochen in Folge",streak)}${row2("Trainings pro Woche",num(avg),"Schnitt der letzten 7 vollen Wochen")}${row2("Trainings insgesamt",new Set(all.map(tid)).size)}</div><div class="card" style="margin-top:10px">${bars(items)}<p class="note">Trainings pro Woche</p></div>`}
+    const first=all.length?weekKey(all[0].t):"z",full=weekList(8).slice(0,-1).filter(k=>k>=first).map(count),avg=full.length?Math.round(full.reduce((a,x)=>a+x,0)/full.length*10)/10:null;
+    return `<div class="card">${row2("Wochen in Folge",streak)}${row2("Trainings pro Woche",avg===null?"–":num(avg),full.length?`Schnitt ${full.length===1?"der letzten vollen Woche":`der letzten ${full.length} vollen Wochen`}`:"ab der ersten vollen Woche")}${row2("Trainings insgesamt",new Set(all.map(tid)).size)}</div><div class="card" style="margin-top:10px">${bars(items)}<p class="note">Trainings pro Woche</p></div>`}
   if(statKind==="goals"){
     const weeks=weekList(9).slice(0,-1).filter(k=>all.length&&k>=weekKey(all[0].t));
     const find=id=>(list.find(e=>e.id===id)||{}).group;
     const rows=GROUPS.filter(g=>goal(g)>0).map(g=>{const n=weeks.filter(k=>filled(k).filter(x=>find(x.ex)===g).length>=goal(g)).length;return row2(g,n+" von "+weeks.length,"Ziel "+goal(g)+" Sätze")}).join("");
     return weeks.length?`<p class="note">In so vielen der letzten ${weeks.length} abgeschlossenen Wochen hast du das Satzziel geschafft.</p><div class="card">${rows}</div>`:`<p class="note">Dafür braucht es mindestens eine abgeschlossene Woche.</p>`}
   if(statKind==="stall"){
-    const rows=stalled(all),html=groupsOf(e=>{const h=rows.find(x=>x.e.id===e.id);return h?row2(esc(e.name),num(h.best.kg)+" kg × "+h.best.reps,"Nicht mehr übertroffen seit "+dat(h.best.t)):""});
+    const rows=stalled(all),html=groupsOf(e=>{const h=rows.find(x=>x.e.id===e.id);return h?row2(esc(e.name),h.best.kg>0?num(h.best.kg)+" kg × "+h.best.reps:h.best.reps+" Wdh.","Nicht mehr übertroffen seit "+dat(h.best.t)):""});
     return `<p class="note">Übungen, die du gerade trainierst und bei denen seit ${weeks()} Wochen nichts dazugekommen ist.</p>`+(html||`<div class="card"><p>Kein Stillstand erkennbar.</p></div>`)}
   if(statKind==="time"){
     const done=allTr().filter(t=>t.end&&all.some(x=>x.w===t.id)),avg=l=>l.length?Math.round(l.reduce((a,t)=>a+(t.end-t.start)/6e4,0)/l.length):0;
@@ -856,7 +856,7 @@ function plateauBox(){
 }
 function stallHints(all){
   const now=Date.now(),hidden=(docs.prefs&&docs.prefs.hidden)||{};
-  const l=stalled(allSets()).map(({e,best,lost})=>{const top=`Bestwert der letzten Monate: ${num(best.kg)} kg × ${best.reps} am ${dat(best.t)}.`;return {key:"stall:"+e.id,g:e.group,title:(lost?"Kraftverlust: ":"Stillstand: ")+e.name,text:lost?`Seit ${weeks()} Wochen liegt deine Leistung unter dem früheren Stand. ${top} ${best.kg>0?"Geh mit dem Gewicht etwas runter und steigere dich wieder.":"Bau die Wiederholungen Schritt für Schritt wieder auf."}`:`Seit ${weeks()} Wochen weder mehr Gewicht noch mehr Wiederholungen. ${top} Probier eine Wiederholung mehr und hör erst auf, wenn nur noch 2 bis 3 saubere Wiederholungen möglich wären.`,off:now-hidden["stall:"+e.id]<SPAN}});
+  const l=stalled(allSets()).map(({e,best,lost})=>{const top=`Bestwert der letzten Monate: ${best.kg>0?num(best.kg)+" kg × "+best.reps:best.reps+" Wdh."} am ${dat(best.t)}.`;return {key:"stall:"+e.id,g:e.group,title:(lost?"Kraftverlust: ":"Stillstand: ")+e.name,text:lost?`Seit ${weeks()} Wochen liegt deine Leistung unter dem früheren Stand. ${top} ${best.kg>0?"Geh mit dem Gewicht etwas runter und steigere dich wieder.":"Bau die Wiederholungen Schritt für Schritt wieder auf."}`:`Seit ${weeks()} Wochen weder mehr Gewicht noch mehr Wiederholungen. ${top} Probier eine Wiederholung mehr und hör erst auf, wenn nur noch 2 bis 3 saubere Wiederholungen möglich wären.`,off:now-hidden["stall:"+e.id]<SPAN}});
   const on=l.filter(h=>!areaOff(h.g));
   return all?on:on.filter(h=>!h.off);
 }
@@ -1003,7 +1003,7 @@ document.addEventListener("click",ev=>{
   else if("bodysave" in d){if(ready)bodySave()}
   else if("bodydel" in d){if(ready){$("dlg").close();const {body:_,...rest}=prefs();save("prefs",{...rest,light:isLight()});render()}}
   else if("levelOpen" in d){levelOpen=!levelOpen;render()}
-  else if(d.lvl){if(ready){save("prefs",{...docs.prefs,light:isLight(),level:d.lvl,changed:null,lock:Date.now()+LOCK});stallAt=0;render()}}
+  else if(d.lvl){if(ready){save("prefs",{...docs.prefs,light:isLight(),level:d.lvl,since:prefs().since??Date.now()-{a:0,m:183,f:731}[d.lvl]*864e5,changed:null,lock:Date.now()+LOCK});stallAt=0;render()}}
   else if(d.start){if(ready)setPrefs({level:d.start,since:Date.now()-Number(d.days)*864e5})}
   else if("levelok" in d){if(ready)setPrefs({changed:null})}
   else if("levelundo" in d){if(ready&&prefs().changed)setPrefs({level:prefs().changed.from,changed:null,lock:Date.now()+LOCK,askAfter:Date.now()+weeks()*6048e5})}
@@ -1127,7 +1127,7 @@ async function boot(){
   },()=>status("Deine Einträge konnten nicht geladen werden. Öffne die App neu.",true));
 }
 // Sichern: Symbol im Tagebuch neben dem Kalender
-const VERSION="1e003e87d8";
+const VERSION="d0b5154c06";
 const SAVEBTN='<button class="mode" data-backup aria-label="Daten sichern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg></button>';
 function saveSheet(){
   open=null;$("dlg").innerHTML=`<div class="head"><h2 id="dtitle">Daten sichern</h2><button data-close>Schließen</button></div><div class="backup"><p class="note">Deine Einträge liegen nur auf diesem Handy. Sichere sie ab und zu in der Dateien-App.</p><button class="primary" data-export>Sicherung speichern</button><button data-import>Sicherung laden</button></div>`;
