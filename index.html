@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -350,6 +350,12 @@ body #view .exs:not(.exblock .exs) .row.exrow,body #view .exs:not(.exblock .exs)
 body #view .exs:not(.exblock .exs) .row.exrow .exname{font-size:15px;padding-top:6px;padding-bottom:6px}
 body #view .exs:not(.exblock .exs) .row.exrow .exadd{font-size:13px}
 body #view .swipe.exs{margin-top:9px;margin-bottom:0;border-radius:16px}body #view .exblock .swipe.exs{margin-top:0}body #view .swipe.exs .row{border-radius:16px}body #view .exblock .swipe.exs .row{border-radius:0}
+/* Kein Zoomen */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Querformat am Handy: Web-Apps können das Drehen nicht sperren, darum ein Hinweis darüber */
+@media (orientation:landscape) and (max-height:500px) and (min-aspect-ratio:3/2) and (pointer:coarse){
+body::after{content:"Bitte das Handy hochkant halten";position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:700 20px var(--body);background:var(--bg);color:var(--ink)}
+dialog[open]{visibility:hidden}}
 .goalauto{width:100%}
 .ownnote{text-align:center}button.textlink{background:none;border:0;padding:6px 0;min-height:0;width:auto;display:inline;color:var(--blue);font:inherit;text-decoration:underline}
 .row.emptytr{margin-top:10px;justify-content:center;text-align:center;font-weight:700;border:1px solid var(--blue);color:var(--blue)}
@@ -734,6 +740,7 @@ function render(){
   const n=$("tname");if(n&&n!==document.activeElement)n.value=(cur()||{}).name||"";
 }
 let lastHtml="";
+["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n,ev=>ev.preventDefault(),{passive:false}));
 // Trainings-Timer (Satzpause): rechnet mit der Endzeit, damit er beim Wechseln der App nicht stehen bleibt
 var tm={dur:180,left:180,end:0},tmOpen=false,tmAudio=null,tmTick=0,tmFlash=false;
 try{const x=JSON.parse(localStorage.getItem("satzbuch-timer2"));if(x&&x.dur>0)tm={dur:x.dur,left:x.left>0?x.left:x.dur,end:x.end>Date.now()?x.end:0,mute:!!x.mute};if(x&&x.end&&!tm.end)tm.left=tm.dur}catch(e){}
@@ -1500,7 +1507,7 @@ async function boot(){
   },()=>status("Deine Einträge konnten nicht geladen werden. Öffne die App neu.",true));
 }
 // Sichern: Symbol im Tagebuch neben dem Kalender
-const VERSION="aa86e0ebd8";
+const VERSION="5d4aa5a17a";
 const SAVEBTN='<button class="mode" data-backup aria-label="Daten sichern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg></button>';
 function saveSheet(){
   open=null;$("dlg").innerHTML=`<div class="head"><h2 id="dtitle">Daten sichern</h2><button data-close>Schließen</button></div><div class="backup"><p class="note">Deine Einträge liegen nur auf diesem Handy. Sichere sie ab und zu in der Dateien-App.</p><button class="primary" data-export>Sicherung speichern</button><button data-import>Sicherung laden</button></div>`;
