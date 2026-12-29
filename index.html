@@ -337,6 +337,19 @@ body .exblock .row.exrow .warm{width:32px}
 .exbubble{display:block;margin:0 10px 8px}
 @media (max-width:359px){body .row.exrow .exadd{flex:0 0 56px;white-space:normal;line-height:1.2;padding:4px 6px 4px 0}body .row.exrow .exname{flex:1 1 0;font-size:14px}}
 #view .exblock,#view .swipe.exs{scroll-margin-top:calc(70px + env(safe-area-inset-top))}
+/* Unter dem Minimum: ganzer Kasten rot getönt (überschreibt die Gruppenfarbe) */
+.goal.st-low{--tone:#E24B4A!important}
+/* Reiter "Training" und laufendes Training: Kacheln so kompakt wie bei den Wochenzielen */
+body .group[data-g^="ex:"]{margin-top:9px;padding:0 13px;border-radius:16px}body .group[data-g^="ex:"][open]{padding-bottom:9px}
+body .group[data-g^="ex:"]>summary{min-height:50px;font-size:17px}body .group[data-g^="ex:"]>summary .note{font-size:14px}
+body .group[data-g^="ex:"] .row{min-height:44px;padding-top:6px;padding-bottom:6px;font-size:14px;border-radius:13px}
+body .bcard,body .bcard.full{height:72px;min-height:72px}body .bcard.full{height:auto}
+body .blockwrap .go{height:72px;width:56px;font-size:15px;border-radius:16px}body .bcard{border-radius:16px}
+body .bcard .bmain{padding:6px 13px 0;font-size:14px}body .bcard .bmain b{font-size:16px}body .bcard .bmore{min-height:22px;padding:0 13px 3px;font-size:13px}
+body #view .exs:not(.exblock .exs) .row.exrow,body #view .exs:not(.exblock .exs) .row.exrow button{min-height:50px}
+body #view .exs:not(.exblock .exs) .row.exrow .exname{font-size:15px;padding-top:6px;padding-bottom:6px}
+body #view .exs:not(.exblock .exs) .row.exrow .exadd{font-size:13px}
+body #view .swipe.exs{margin-top:9px;margin-bottom:0;border-radius:16px}body #view .exblock .swipe.exs{margin-top:0}body #view .swipe.exs .row{border-radius:16px}body #view .exblock .swipe.exs .row{border-radius:0}
 .goalauto{width:100%}
 .ownnote{text-align:center}button.textlink{background:none;border:0;padding:6px 0;min-height:0;width:auto;display:inline;color:var(--blue);font:inherit;text-decoration:underline}
 .row.emptytr{margin-top:10px;justify-content:center;text-align:center;font-weight:700;border:1px solid var(--blue);color:var(--blue)}
@@ -653,8 +666,11 @@ document.addEventListener("change",ev=>{const el=ev.target,d=el.dataset||{},g=d.
   saveConfig({goals:{...(docs.config&&docs.config.goals),[g]:lo},goalsMax:{...(docs.config&&docs.config.goalsMax),[g]:hi}});
   const box=el.closest(".goalrange");box.querySelector("[data-gmin]").value=lo;box.querySelector("[data-gmax]").value=hi});
 const ownGoals=()=>GROUPS.filter(g=>autoGoal(g)[0]&&ownGoal(g)!==undefined);
-document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-goalauto]");if(!b)return;
-  const list=b.dataset.goalauto==="*"?ownGoals():[b.dataset.goalauto],goals={...(docs.config&&docs.config.goals)},goalsMax={...(docs.config&&docs.config.goalsMax)};
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-goalauto],[data-goalok]");if(!b)return;
+  // "Überall" erst nach Rückfrage
+  if(b.dataset.goalauto==="*"){open=null;$("dlg").innerHTML=`<h2 id="dtitle">Überall Empfehlung nehmen?</h2><p class="note">Deine eigenen Wochenziele werden bei allen Muskelgruppen durch die Empfehlung ersetzt.</p><p><button class="primary" data-goalok>Ja, übernehmen</button></p><p><button style="width:100%" data-close>Abbrechen</button></p>`;$("dlg").showModal();return}
+  const all="goalok" in b.dataset;if(all)$("dlg").close();
+  const list=all?ownGoals():[b.dataset.goalauto],goals={...(docs.config&&docs.config.goals)},goalsMax={...(docs.config&&docs.config.goalsMax)};
   list.forEach(g=>{delete goals[g];delete goalsMax[g]});saveConfig({goals,goalsMax});render()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.dataset&&(ev.target.dataset.gmin||ev.target.dataset.gmax))ev.target.blur()});
 document.addEventListener("change",ev=>{if(ev.target.id==="statEx"||ev.target.id==="statGroup")statPicked=true},true);
@@ -1484,7 +1500,7 @@ async function boot(){
   },()=>status("Deine Einträge konnten nicht geladen werden. Öffne die App neu.",true));
 }
 // Sichern: Symbol im Tagebuch neben dem Kalender
-const VERSION="fe3368e256";
+const VERSION="aa86e0ebd8";
 const SAVEBTN='<button class="mode" data-backup aria-label="Daten sichern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg></button>';
 function saveSheet(){
   open=null;$("dlg").innerHTML=`<div class="head"><h2 id="dtitle">Daten sichern</h2><button data-close>Schließen</button></div><div class="backup"><p class="note">Deine Einträge liegen nur auf diesem Handy. Sichere sie ab und zu in der Dateien-App.</p><button class="primary" data-export>Sicherung speichern</button><button data-import>Sicherung laden</button></div>`;
